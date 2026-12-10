@@ -139,3 +139,9 @@ Run `python3 osint.py` (Kali/macOS) or `python osint.py` (Windows) with no argum
 | **Kali Linux / macOS** | `PYTHONPATH=src python3 -m unittest discover -s tests -v` |
 | **Windows (PowerShell)** | `$env:PYTHONPATH="src"; python -m unittest discover -s tests -v` |
 | **Windows (CMD)** | `set PYTHONPATH=src && python -m unittest discover -s tests -v` |
+
+---
+
+## License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
