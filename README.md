@@ -1,17 +1,44 @@
-# OSINT-RECON (`osint-toolkit`)
+<p align="center">
+  <img src="assets/banner.png" alt="OSINT-RECON Banner" width="840" />
+</p>
 
-A lightweight, **zero-dependency Python** passive OSINT reconnaissance and authorized security auditing toolkit. Designed for security learning, defensive posture checks, and authorized assessments on **Kali Linux**, **macOS**, and **Windows**.
+<p align="center">
+  <img src="assets/badge_python.svg" alt="Python 3.10+" />
+  <img src="assets/badge_deps.svg" alt="Zero Dependencies" />
+  <img src="assets/badge_os.svg" alt="Kali, macOS, Windows" />
+  <img src="assets/badge_license.svg" alt="MIT License" />
+</p>
 
-> **Ethical Use Notice:** Only run reconnaissance or audits against systems, domains, and hosts you own or have explicit written permission to assess. Active port audits on non-loopback targets require `--authorized` (or explicit interactive confirmation).
+<p align="center">
+  <a href="#setup--launch-kali-linux-vs-windows"><img src="assets/btn_install.svg" alt="Install" /></a>
+  <a href="#interactive-menu-overview"><img src="assets/btn_tools.svg" alt="Tools" /></a>
+  <a href="#direct-cli-command-reference"><img src="assets/btn_usage.svg" alt="Usage" /></a>
+  <a href="#demo"><img src="assets/btn_demo.svg" alt="Demo" /></a>
+  <a href="#running-unit-tests"><img src="assets/btn_tests.svg" alt="Tests" /></a>
+</p>
 
 ---
 
-## Key Capabilities
+**OSINT-RECON** is a lightweight, **zero-dependency Python** passive OSINT reconnaissance and authorized security auditing toolkit. Built for security learning, defensive posture checks, and authorized assessments on **Kali Linux**, **macOS**, and **Windows**.
 
-- **Zero External Dependencies:** Built entirely with the Python standard library (`Python >= 3.10`).
-- **Interactive Menu + Direct CLI:** Launch an interactive numbered menu (`[1]`–`[9]`) or run any command directly in scripts.
-- **All-in-One Parallel Suite (`[9]` / `all`):** Run all applicable OSINT and audit modules concurrently and combine everything into one report.
-- **Multi-Format Reports:** Export findings as Terminal output, JSON (`--json`), Markdown (`--md`), or self-contained HTML (`--html`).
+> **Ethical Use Notice:** Only run reconnaissance or audits against systems, domains, and hosts you own or have explicit written permission to assess. Active port audits on non-loopback targets require `--authorized` (or explicit interactive confirmation).
+
+## What It Collects & Audits
+
+- **Domain & DNS Intelligence:**
+  - `A`, `AAAA`, `MX`, `NS`, `TXT`, `SOA`, and `CAA` records via DNS-over-HTTPS (DoH)
+  - Mail-spoofing posture (`SPF` and `_dmarc` policy analysis)
+  - Domain ownership metadata via RDAP (registrar, dates, statuses, nameservers)
+  - Passive subdomain discovery via Certificate Transparency logs (with optional DNS resolution)
+- **Network, TLS & Web Security:**
+  - IPv4/IPv6 classification, reverse DNS (`PTR`), and RDAP CIDR/network block lookup
+  - Supported TLS protocol probing (`TLSv1.0`–`TLSv1.3`), cipher bit strength, and certificate expiry
+  - CORS origin-reflection checks, `Set-Cookie` hardening flags (`Secure`, `HttpOnly`, `SameSite`), security headers, `robots.txt` / `security.txt`, and server header disclosure
+  - Rate-limited TCP port & service banner audit (capped at `1024` ports per run)
+- **Email, Offline Artifacts & Reporting:**
+  - Mail provider detection from `MX` records + domain `SPF`/`DMARC` posture
+  - Completely offline file hash calculation (`MD5`, `SHA-256`) and IOC extraction (`URLs`, `emails`, `IPv4`, `MD5`/`SHA-1`/`SHA-256`)
+  - Exportable reports in **Terminal**, **JSON**, **Markdown**, and **HTML**
 
 ---
 
@@ -94,6 +121,14 @@ Run `python3 osint.py` (Kali/macOS) or `python osint.py` (Windows) with no argum
 | `--email <addr>` | `all` | Include email posture check inside the parallel suite |
 | `--ioc <file>` | `all` | Include offline file IOC extraction inside the parallel suite |
 | `-i`, `--interactive` | Global | Launch the interactive terminal menu |
+
+---
+
+## Demo
+
+<p align="center">
+  <img src="assets/demo.png" alt="OSINT-RECON Interactive Terminal Demo" width="780" />
+</p>
 
 ---
 
