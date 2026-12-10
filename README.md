@@ -1,71 +1,106 @@
-# OSINT Toolkit (`osint-recon`)
+# OSINT-RECON (`osint-toolkit`)
 
-A lightweight, zero-dependency Python **passive OSINT reconnaissance toolkit** built for authorized security assessments, defensive posture auditing, and learning how public internet metadata works.
+A lightweight, **zero-dependency Python** passive OSINT reconnaissance and authorized security auditing toolkit. Designed for security learning, defensive posture checks, and authorized assessments on **Kali Linux**, **macOS**, and **Windows**.
 
-> **Ethical Use Notice:** Only run reconnaissance against systems, domains, and assets you own or have explicit authorization to assess. This toolkit performs **passive** lookups (public DNS/DoH, RDAP, Certificate Transparency logs, single HTTP/TLS header checks, and offline file IOC extraction).
+> **Ethical Use Notice:** Only run reconnaissance or audits against systems, domains, and hosts you own or have explicit written permission to assess. Active port audits on non-loopback targets require `--authorized` (or explicit interactive confirmation).
 
-## Features
+---
 
-- **`domain`**: Runs concurrent passive recon on a domain:
-  - **DNS & Mail Posture (`dns_recon`)**: Queries `A`, `AAAA`, `MX`, `NS`, `TXT`, `SOA`, `CAA`, and `_dmarc` via DNS-over-HTTPS (`cloudflare-dns.com` / `dns.google`), evaluating SPF & DMARC configuration.
-  - **RDAP Ownership (`rdap_whois`)**: Retrieves structured registrar, registration/expiration dates, domain statuses, and nameservers via `rdap.org`.
-  - **Certificate Transparency (`subdomain_ct`)**: Queries `crt.sh` for historical/active subdomains (with optional `--resolve-subdomains`).
-  - **Web & TLS Audit (`web_tech`)**: Inspects TLS certificate validity/issuer/SANs, defensive HTTP headers (`HSTS`, `CSP`, `X-Frame-Options`, etc.), `robots.txt`, `security.txt`, and passive tech hints.
-- **`ip`**: Classifies IPv4/IPv6 addresses, performs reverse DNS (`PTR`), and queries RDAP network block/country/entity info.
-- **`email`**: Validates email syntax, identifies the mail provider from MX records, audits domain SPF/DMARC posture, and optionally checks public Gravatar presence.
-- **`web`**: Standalone TLS, HTTP security header, and metadata inspection for any HTTP/HTTPS URL.
-- **`ioc`**: Completely offline file inspector that computes MD5/SHA256 hashes and extracts URLs, emails, IPv4 addresses, and embedded hashes from logs or documents.
-- **`ports`** *(authorized active audit)*: Rate-limited TCP port & service banner checker (defaults to 19 common ports or `--ports 22,80,8000-8010`, capped at 1024 ports; requires `--authorized` for non-loopback targets).
-- **`tls`**: Audits supported TLS versions (`TLSv1.0`–`TLSv1.3`), negotiated cipher strength, and certificate expiry/SANs.
-- **`web-audit`**: Checks CORS origin reflection, `Set-Cookie` hardening flags (`Secure`, `HttpOnly`, `SameSite`), security headers, and server technology disclosure.
-- **Exports**: Terminal summary + `--json`, `--md`, and self-contained `--html` reports.
+## Key Capabilities
 
-## Quick Start
+- **Zero External Dependencies:** Built entirely with the Python standard library (`Python >= 3.10`).
+- **Interactive Menu + Direct CLI:** Launch an interactive numbered menu (`[1]`–`[9]`) or run any command directly in scripts.
+- **All-in-One Parallel Suite (`[9]` / `all`):** Run all applicable OSINT and audit modules concurrently and combine everything into one report.
+- **Multi-Format Reports:** Export findings as Terminal output, JSON (`--json`), Markdown (`--md`), or self-contained HTML (`--html`).
 
-### Interactive Menu (Recommended — just like Seeker's simple menu UI)
+---
 
-```bash
-python3 osint.py
-# or on Linux / Kali:
-./run.sh
-```
+## Setup & Launch (Kali Linux vs. Windows)
 
-Or install the `osint-recon` command once so you can launch it from anywhere on Kali:
+| Action | Kali Linux / macOS (`bash` / `zsh`) | Windows (`PowerShell` / `CMD`) |
+| :--- | :--- | :--- |
+| **Clone repository** | `git clone https://github.com/harshitsharma-6854/osint-toolkit.git` | `git clone https://github.com/harshitsharma-6854/osint-toolkit.git` |
+| **Enter folder** | `cd osint-toolkit` | `cd osint-toolkit` |
+| **Launch interactive menu** | `python3 osint.py` *(or `./run.sh`)* | `python osint.py` *(or `py osint.py`)* |
+| **Install command globally** | `./install.sh` *(then run `osint-recon`)* | `python -m venv .venv && .venv\Scripts\activate && pip install --no-build-isolation -e .` |
+| **Virtual environment (optional)** | `python3 -m venv .venv && source .venv/bin/activate` | `python -m venv .venv && .venv\Scripts\Activate.ps1` |
 
-```bash
-./install.sh
-osint-recon
-```
+*(On Kali Linux, if `~/.local/bin` is not already in your `PATH` after `./install.sh`, run `export PATH="$HOME/.local/bin:$PATH"`.)*
 
-Pick `[1]`–`[8]` to run any individual tool, or **`[9] Run ALL Tools`** to run all applicable tools at the same time in parallel and export a combined report to `reports/`.
+---
 
-### Direct CLI Commands
+## Interactive Menu Overview
 
-You can also run subcommands directly (still zero third-party dependencies):
+Run `python3 osint.py` (Kali/macOS) or `python osint.py` (Windows) with no arguments to open the interactive menu:
 
-```bash
-python3 osint.py modules
-python3 osint.py domain example.com --md report.md --html report.html
-python3 osint.py ip 1.1.1.1
-python3 osint.py email security@example.com
-python3 osint.py web https://example.com --json web.json
-python3 osint.py ioc ./sample.log
-python3 osint.py ports 127.0.0.1 --ports 22,80,8000-8010
-python3 osint.py tls example.com
-python3 osint.py web-audit https://example.com
-```
+| Option | Tool | What It Does | Example Input |
+| :--- | :--- | :--- | :--- |
+| **`[1]`** | **Domain Recon** | Concurrent DNS records, RDAP ownership, CT subdomains, and web/TLS snapshot | `example.com` |
+| **`[2]`** | **IP Intelligence** | IPv4/IPv6 classification, reverse DNS (`PTR`), and RDAP network block/CIDR | `1.1.1.1` |
+| **`[3]`** | **Email OSINT** | Mail provider detection via MX, SPF/DMARC posture, and public avatar check | `security@example.com` |
+| **`[4]`** | **Web & Tech Info** | TLS certificate snapshot, HTTP status/title, security headers, `robots.txt`/`security.txt`, tech hints | `https://example.com` |
+| **`[5]`** | **TLS / Cipher Audit** | Supported TLS versions (`TLSv1.0`–`TLSv1.3`), cipher bit strength, and certificate expiry | `example.com` |
+| **`[6]`** | **Web Security Audit** | CORS origin reflection, `Set-Cookie` flags (`Secure`, `HttpOnly`, `SameSite`), and header disclosure | `https://example.com` |
+| **`[7]`** | **Port & Banner Audit** | Rate-limited TCP port check & banner grab (capped at 1024 ports; requires confirmation off localhost) | `127.0.0.1` |
+| **`[8]`** | **Offline IOC Extract** | Offline file MD5/SHA-256 hashes + extraction of URLs, emails, IPv4s, and hashes | `report.md` |
+| **`[9]`** | **Run ALL Tools** | Executes all applicable OSINT and audit tools simultaneously on a target | `example.com` |
+| **`[0]`** | **Exit** | Closes the interactive session | `0` |
 
-Or install in editable mode in a virtual environment:
+---
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --no-build-isolation -e .
-osint-recon --help
-```
+## Direct CLI Command Reference
 
-## Running Tests
+*(If you ran `./install.sh` on Kali or `pip install -e .` in a Windows venv, you can replace `python3 osint.py` / `python osint.py` with `osint-recon`.)*
 
-```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-```
+| Task | Kali Linux / macOS | Windows (`PowerShell` / `CMD`) |
+| :--- | :--- | :--- |
+| **Show help** | `python3 osint.py --help` | `python osint.py --help` |
+| **Show version** | `python3 osint.py --version` | `python osint.py --version` |
+| **List modules** | `python3 osint.py modules` | `python osint.py modules` |
+| **Open interactive menu** | `python3 osint.py -i` | `python osint.py -i` |
+| **Full domain recon** | `python3 osint.py domain example.com` | `python osint.py domain example.com` |
+| **Domain recon + resolve subdomains** | `python3 osint.py domain example.com --resolve-subdomains` | `python osint.py domain example.com --resolve-subdomains` |
+| **Specific domain modules only** | `python3 osint.py domain example.com --modules dns,rdap` | `python osint.py domain example.com --modules dns,rdap` |
+| **IP lookup** | `python3 osint.py ip 8.8.8.8` | `python osint.py ip 8.8.8.8` |
+| **Email audit** | `python3 osint.py email security@example.com` | `python osint.py email security@example.com` |
+| **Email audit (skip avatar check)** | `python3 osint.py email security@example.com --no-gravatar` | `python osint.py email security@example.com --no-gravatar` |
+| **Web & tech fingerprint** | `python3 osint.py web https://example.com` | `python osint.py web https://example.com` |
+| **TLS version & cipher audit** | `python3 osint.py tls example.com --port 443` | `python osint.py tls example.com --port 443` |
+| **CORS, cookie & header audit** | `python3 osint.py web-audit https://example.com` | `python osint.py web-audit https://example.com` |
+| **Localhost port & banner audit** | `python3 osint.py ports 127.0.0.1 --ports 22,80,8000-8010` | `python osint.py ports 127.0.0.1 --ports 22,80,8000-8010` |
+| **Authorized remote port audit** | `python3 osint.py ports target.local --authorized --ports 22,80,443` | `python osint.py ports target.local --authorized --ports 22,80,443` |
+| **Offline IOC & hash extraction** | `python3 osint.py ioc ./sample.log` | `python osint.py ioc .\sample.log` |
+| **Run ALL tools in parallel** | `python3 osint.py all example.com --resolve-subdomains` | `python osint.py all example.com --resolve-subdomains` |
+| **Run ALL tools + exports** | `python3 osint.py all example.com --md out.md --html out.html --json out.json` | `python osint.py all example.com --md out.md --html out.html --json out.json` |
+
+---
+
+## Flags & Report Export Options
+
+| Flag | Applies To | Description |
+| :--- | :--- | :--- |
+| `--json <file>` | All scan commands | Save structured JSON output to `<file>` |
+| `--md <file>` | All scan commands | Save a Markdown report to `<file>` |
+| `--html <file>` | All scan commands | Save a self-contained dark-themed HTML report to `<file>` |
+| `--timeout <sec>` | All network commands | Per-request timeout in seconds (default: `10.0`) |
+| `--modules <list>` | `domain` | Comma-separated subset from `dns,rdap,ct,web` |
+| `--resolve-subdomains` | `domain`, `all` | Resolve up to 50 discovered CT subdomains via DNS |
+| `--no-gravatar` | `email` | Skip the public avatar hash check |
+| `--port <num>` | `tls` | Target TLS port (default: `443`) |
+| `--ports <spec>` | `ports`, `all` | Ports/ranges such as `22,80,8000-8010` (max `1024` ports) |
+| `--delay <sec>` | `ports` | Delay between probes per worker in seconds (default: `0.02`) |
+| `--no-banner` | `ports` | Skip banner grabbing on open ports |
+| `--authorized` | `ports`, `all` | Confirm authorization for port checks on non-loopback targets |
+| `--email <addr>` | `all` | Include email posture check inside the parallel suite |
+| `--ioc <file>` | `all` | Include offline file IOC extraction inside the parallel suite |
+| `-i`, `--interactive` | Global | Launch the interactive terminal menu |
+
+---
+
+## Running Unit Tests
+
+| Platform | Command |
+| :--- | :--- |
+| **Kali Linux / macOS** | `PYTHONPATH=src python3 -m unittest discover -s tests -v` |
+| **Windows (PowerShell)** | `$env:PYTHONPATH="src"; python -m unittest discover -s tests -v` |
+| **Windows (CMD)** | `set PYTHONPATH=src && python -m unittest discover -s tests -v` |
